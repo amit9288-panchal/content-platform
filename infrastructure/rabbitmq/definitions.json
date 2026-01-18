@@ -1,0 +1,83 @@
+{
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "users": [
+    {
+      "name": "guest",
+      "password_hash": "guest",
+      "tags": "administrator"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "guest",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "articles.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "articles-created-queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "articles-updated-queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "articles-deleted-queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "articles.events",
+      "destination": "articles-created-queue",
+      "destination_type": "queue",
+      "routing_key": "article.created",
+      "vhost": "/",
+      "arguments": {}
+    },
+    {
+      "source": "articles.events",
+      "destination": "articles-updated-queue",
+      "destination_type": "queue",
+      "routing_key": "article.updated",
+      "vhost": "/",
+      "arguments": {}
+    },
+    {
+      "source": "articles.events",
+      "destination": "articles-deleted-queue",
+      "destination_type": "queue",
+      "routing_key": "article.deleted",
+      "vhost": "/",
+      "arguments": {}
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+networks:
+  content-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  articles-service-vendor:
+  article-indexer-service-vendor:
+
+services:
+  message-broker:
+    image: rabbitmq:3.13-management
+    container_name: message-broker
+    networks:
+      - content-network
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./infrastructure/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json
+    environment:
+      RABBITMQ_LOAD_DEFINITIONS: "true"
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    networks:
+      - content-network
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: content_platform
+      MYSQL_USER: app
+      MYSQL_PASSWORD: secret
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infrastructure/mysql/init:/docker-entrypoint-initdb.d
+
+  articles-service:
+    container_name: articles-service
+    build:
+      context: ./services/articles-service
+      dockerfile: docker/dev/Dockerfile
+    working_dir: /var/www
+    volumes:
+      - ./services/articles-service:/var/www
+      - articles-service-vendor:/var/www/vendor
+    networks:
+      - content-network
+    ports:
+      - "8000:8000"
+    depends_on:
+      - message-broker
+      - mysql
+
+  article-indexer-service:
+    container_name: article-indexer-service
+    build:
+      context: ./services/article-indexer-service
+      dockerfile: docker/dev/Dockerfile
+    working_dir: /var/www
+    volumes:
+      - ./services/article-indexer-service:/var/www
+      - article-indexer-service-vendor:/var/www/vendor
+    networks:
+      - content-network
+    depends_on:
+      - message-broker
+      - mysql

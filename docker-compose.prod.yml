@@ -1,0 +1,80 @@
+networks:
+  content-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+
+services:
+  # RabbitMQ (Message Broker)
+  message-broker:
+    image: rabbitmq:3.13-management
+    container_name: message-broker
+    networks:
+      - content-network
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./infrastructure/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json
+    environment:
+      RABBITMQ_LOAD_DEFINITIONS: "true"
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    networks:
+      - content-network
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: content_platform
+      MYSQL_USER: app
+      MYSQL_PASSWORD: secret
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infrastructure/mysql/init:/docker-entrypoint-initdb.d
+
+  # Articles Service (PHP-FPM)
+  articles-service:
+    build:
+      context: ./services/articles-service
+      dockerfile: docker/prod/Dockerfile
+    container_name: articles-service
+    networks:
+      - content-network
+    depends_on:
+      - mysql
+      - message-broker
+    environment:
+      APP_ENV: production
+    expose:
+      - "9000"
+
+  # Nginx to serve Articles Service
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: nginx
+    networks:
+      - content-network
+    ports:
+      - "80:80"
+    volumes:
+      - ./services/articles-service/docker/prod/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./services/articles-service:/var/www:ro
+    depends_on:
+      - articles-service
+
+  # Article Indexer Service (Worker)
+  article-indexer-service:
+    build:
+      context: ./services/article-indexer-service
+      dockerfile: docker/prod/Dockerfile
+    container_name: article-indexer-service
+    networks:
+      - content-network
+    depends_on:
+      - mysql
+      - message-broker
+    environment:
+      APP_ENV: production
