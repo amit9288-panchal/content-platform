@@ -12,10 +12,10 @@ A modular content management platform built with **PHP (Laravel)**, **RabbitMQ**
 4. [Production Setup](#production-setup)
 5. [Docker Details](#docker-details)
 6. [RabbitMQ Configuration](#rabbitmq-configuration)
-7. [MySQL Configuration](#mysql-setup)
+7. [MySQL Configuration](#mysql-configuration)
 8. [Troubleshooting](#troubleshooting)
 9. [API](#api)
-10. [Screenshot](#screenshot)
+10. [Screenshots](#screenshots)
 
 ---
 
@@ -192,3 +192,14 @@ curl --location --request DELETE 'http://localhost:8000/api/v1/articles/2566ed4a
 curl --location 'http://localhost:8000/api/v1/articles' \
 --header 'Authorization: Bearer ******'
 ```
+
+____
+## Screenshots
+<img width="1088" height="753" alt="image" src="https://github.com/user-attachments/assets/47e2da51-b84c-4c99-99ab-ac3faf5a1c4a" />
+
+<img width="1203" height="310" alt="image" src="https://github.com/user-attachments/assets/3ee1343b-5f4f-44e1-af74-c40bc861e04c" />
+
+<img width="1507" height="521" alt="image" src="https://github.com/user-attachments/assets/e52c1650-a838-4b22-b8cf-e3850e5587d9" />
+
+<img width="1510" height="490" alt="image" src="https://github.com/user-attachments/assets/a403f786-1b85-458b-beb1-b9928ae43027" />
+
